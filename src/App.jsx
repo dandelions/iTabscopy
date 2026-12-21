@@ -934,7 +934,7 @@ function App() {
           style={{ bottom: `calc(1.5rem + var(--browser-bottom-inset, 0px))` }}>
           <div ref={menuRef}>
             {isDivVisible && (
-                <div className="opacity-100 pointer-events-auto scale-100">
+                <div className="flex flex-col items-center gap-3 opacity-100 pointer-events-auto scale-100">
                   <button onClick={() => setSettingsTrigger({ tab: 'shortcuts', at: Date.now() })} className="w-12 h-12 rounded-xl liquid-glass-mini hover:scale-110 hover:border-white/40 text-white flex items-center justify-center transition-all active:scale-95" title="添加"><Plus className="h-5 w-5" /></button>
                   <button onClick={() => setIsNotesOpen(prev => !prev)} className="w-12 h-12 rounded-xl liquid-glass-mini hover:scale-110 hover:border-white/40 text-white flex items-center justify-center transition-all active:scale-95" title="笔记"><StickyNote className="h-5 w-5" /></button>
                   <button onClick={() => setSettingsTrigger({ tab: 'general', at: Date.now() })} className="w-12 h-12 rounded-xl liquid-glass-mini hover:scale-110 hover:border-white/40 text-white flex items-center justify-center transition-all active:scale-95" title="通用"><SettingsIcon className="h-5 w-5" /></button>
