@@ -64,8 +64,11 @@ function App() {
   // 动态更新视口高度
   useEffect(() => {
     const updateViewportHeight = () => {
-      const vh = window.innerHeight * 0.01;
+      const viewportHeight = window.visualViewport?.height || window.innerHeight;
+      const browserBottomInset = Math.max(0, window.innerHeight - viewportHeight);
+      const vh = viewportHeight * 0.01;
       document.documentElement.style.setProperty('--vh', `${vh}px`);
+      document.documentElement.style.setProperty('--browser-bottom-inset', `${browserBottomInset}px`);
     };
     updateViewportHeight();
     window.addEventListener('resize', updateViewportHeight);
@@ -906,7 +909,8 @@ function App() {
             triggerTab={settingsTrigger}
             onOpenChange={() => {}}
         />
-        <div className="fixed right-6 bottom-6 z-30 flex flex-col items-center gap-3 liquid-glass-fixed rounded-2xl p-3 shadow-xl transition-all ">
+        <div className="fixed right-6 z-30 flex flex-col items-center gap-3 liquid-glass-fixed rounded-2xl p-3 shadow-xl transition-all "
+          style={{ bottom: `calc(1.5rem + var(--browser-bottom-inset, 0px))` }}>
           <div ref={menuRef}>
             {isDivVisible && (
                 <div className="opacity-100 pointer-events-auto scale-100">

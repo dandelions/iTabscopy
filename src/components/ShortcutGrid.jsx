@@ -1255,7 +1255,8 @@ const ShortcutGrid = ({ config, shortcuts, onRemoveShortcut, onEditShortcut, onR
                 <button
                     type="button"
                     title="完成"
-                    className="fixed bottom-8 left-6 z-40 h-11 w-11 rounded-full liquid-glass-fixed text-white flex items-center justify-center hover:scale-105 active:scale-95 transition"
+                    className="fixed left-6 z-40 h-11 w-11 rounded-full liquid-glass-fixed text-white flex items-center justify-center hover:scale-105 active:scale-95 transition"
+                    style={{ bottom: `calc(2rem + var(--browser-bottom-inset, 0px))` }}
                     onClick={() => {
                         setIsEditing(false);
                         setContextShortcutId(null);
@@ -1266,7 +1267,8 @@ const ShortcutGrid = ({ config, shortcuts, onRemoveShortcut, onEditShortcut, onR
             )}
 
             {totalPages > 1 && (
-                <div className="fixed bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 liquid-glass-fixed rounded-full px-4 py-2">
+                <div className="fixed left-1/2 -translate-x-1/2 flex items-center gap-4 liquid-glass-fixed rounded-full px-4 py-2"
+                    style={{ bottom: `calc(2rem + var(--browser-bottom-inset, 0px))` }}>
                     <button
                         onClick={() => goToPage(renderPage - 1)}
                         disabled={renderPage === 0}
