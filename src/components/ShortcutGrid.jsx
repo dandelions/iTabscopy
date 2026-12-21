@@ -902,10 +902,13 @@ const ShortcutGrid = ({ config, shortcuts, onRemoveShortcut, onEditShortcut, onR
 
     const updateLayout = useCallback(() => {
         const containerTop = containerRef.current?.getBoundingClientRect().top;
+        const browserBottomInset = Number.parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue('--browser-bottom-inset'),
+        ) || 0;
 
         setLayout(computeGridLayout({
             viewportWidth: window.innerWidth,
-            viewportHeight: window.innerHeight,
+            viewportHeight: Math.max(0, window.innerHeight - browserBottomInset),
             viewportTop: containerTop ?? FALLBACK_GRID_TOP,
             shortcutCount: shortcuts.length,
             cols,
@@ -918,7 +921,19 @@ const ShortcutGrid = ({ config, shortcuts, onRemoveShortcut, onEditShortcut, onR
     useEffect(() => {
         updateLayout();
         window.addEventListener('resize', updateLayout);
-        return () => window.removeEventListener('resize', updateLayout);
+        window.addEventListener('focus', updateLayout);
+        window.addEventListener('pageshow', updateLayout);
+        document.addEventListener('visibilitychange', updateLayout);
+        window.visualViewport?.addEventListener('resize', updateLayout);
+        window.visualViewport?.addEventListener('scroll', updateLayout);
+        return () => {
+            window.removeEventListener('resize', updateLayout);
+            window.removeEventListener('focus', updateLayout);
+            window.removeEventListener('pageshow', updateLayout);
+            document.removeEventListener('visibilitychange', updateLayout);
+            window.visualViewport?.removeEventListener('resize', updateLayout);
+            window.visualViewport?.removeEventListener('scroll', updateLayout);
+        };
     }, [updateLayout]);
 
     const { cols: responsiveCols, rows: responsiveRows, colGap, rowGap, scale } = layout;

@@ -78,7 +78,10 @@ const Layout = ({ children, backgroundUrl, bgConfig }) => {
             </div>
 
             {/* Content */}
-            <div className="relative z-10 flex min-h-screen flex-col items-center justify-start pt-16 p-8">
+            <div
+                className="relative z-10 flex min-h-screen flex-col items-center justify-start pt-16 p-8"
+                style={{ paddingBottom: 'calc(2rem + var(--browser-bottom-inset, 0px))' }}
+            >
                 {children}
             </div>
         </div>
