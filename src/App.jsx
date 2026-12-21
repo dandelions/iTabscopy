@@ -33,6 +33,7 @@ const SYNC_POLL_INTERVAL_MS = 5000;
 // visibilitychange/focus，若每次都发起云端拉取，页面要等网络往返和整树重渲染，
 // 表现为“旧配色停一会儿再突然切换”。
 const SYNC_PASSIVE_PULL_MIN_INTERVAL_MS = 15000;
+const LEGACY_ANDROID_BOTTOM_CONTROLS_HEIGHT = 96;
 
 const readStoredTimestamp = (key) => {
   const raw = localStorage.getItem(key);
@@ -61,18 +62,38 @@ const normalizeSyncData = (data = {}) => {
 const createSyncSnapshot = (data) => JSON.stringify(normalizeSyncData(data));
 
 function App() {
-  // 动态更新视口高度
+  // 动态更新视口高度和底部安全区
   useEffect(() => {
-    const updateViewportHeight = () => {
-      const viewportHeight = window.visualViewport?.height || window.innerHeight;
-      const browserBottomInset = Math.max(0, window.innerHeight - viewportHeight);
+    const updateViewportMetrics = () => {
+      const visualViewport = window.visualViewport;
+      const viewportHeight = visualViewport?.height || window.innerHeight;
+      const viewportOffsetTop = visualViewport?.offsetTop || 0;
+      const measuredBottomInset = Math.max(
+        0,
+        window.innerHeight - viewportOffsetTop - viewportHeight,
+      );
+      const isLegacyAndroidExtension =
+        /Android 9(?:[.;\s)]|$)/.test(navigator.userAgent)
+        && typeof chrome !== 'undefined'
+        && Boolean(chrome.runtime?.id);
+      const browserBottomInset = Math.max(
+        measuredBottomInset,
+        isLegacyAndroidExtension ? LEGACY_ANDROID_BOTTOM_CONTROLS_HEIGHT : 0,
+      );
       const vh = viewportHeight * 0.01;
       document.documentElement.style.setProperty('--vh', `${vh}px`);
       document.documentElement.style.setProperty('--browser-bottom-inset', `${browserBottomInset}px`);
     };
-    updateViewportHeight();
-    window.addEventListener('resize', updateViewportHeight);
-    return () => window.removeEventListener('resize', updateViewportHeight);
+
+    updateViewportMetrics();
+    window.addEventListener('resize', updateViewportMetrics);
+    window.visualViewport?.addEventListener('resize', updateViewportMetrics);
+    window.visualViewport?.addEventListener('scroll', updateViewportMetrics);
+    return () => {
+      window.removeEventListener('resize', updateViewportMetrics);
+      window.visualViewport?.removeEventListener('resize', updateViewportMetrics);
+      window.visualViewport?.removeEventListener('scroll', updateViewportMetrics);
+    };
   }, []);
 
   const [bgUrl, setBgUrl] = useState(localStorage.getItem('bg_url') || DEFAULT_BG_URL);

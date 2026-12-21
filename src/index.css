@@ -1,12 +1,15 @@
 @import "tailwindcss";
 
+:root {
+    --browser-bottom-inset: 0px;
+}
+
 body {
     @apply bg-gray-900 text-white;
     margin: 0;
     padding: 0;
     font-family: 'Inter', sans-serif;
     height: calc(var(--vh, 1vh) * 100); /* 使用动态计算的高度 */
-    --browser-bottom-inset: 0px;
     overflow: hidden; /* 防止滚动 */
 }
 
